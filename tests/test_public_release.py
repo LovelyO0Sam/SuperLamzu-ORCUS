@@ -14,7 +14,21 @@ class PublicReleaseTests(unittest.TestCase):
     def test_public_sources_do_not_ship_private_material(self):
         for name in ("references", "analysis", "AGENTS.md"):
             self.assertFalse((ROOT / name).exists(), name)
-        self.assertEqual(len(list((ROOT / "firmware").rglob("*.hex"))), 5)
+        # Every shipped stock HEX must be explicitly registered here; ORCUS
+        # images are the three official 0.0.1.9 baselines.
+        expected_hex = {
+            "LAMZU_Thorn_Dongle_capuapp_code_V2_v0.0.1.16_20260730.hex",
+            "LAMZU_Thorn_Dongle_capurad_code_V2_v0.0.1.16_20260730.hex",
+            "LAMZU_Thorn_V2_8K_Mouse_radcode_54H20_v00.00.01.16_20260731.hex",
+            "MAYA_X_V2/LAMZU_DM141_Maya_X_V2_8K_Dongle_54LM20_App_v0.0.3.0_20261009.hex",
+            "MAYA_X_V2/LAMZU_DM141_Maya_X_V2_8K_Mouse_54LM20_App_v0.0.3.0_20261009.hex",
+            "ORCUS/mouse/DM198_8K_Mouse_54H20_capurad_code_v0.0.1.9_20261018.hex",
+            "ORCUS/receiver/DM198_8K_Dongle_54H20_capuapp_code_v0.0.1.9_20261018.hex",
+            "ORCUS/receiver/DM198_8K_Dongle_54H20_capurad_code_v0.0.1.9_20261018.hex",
+        }
+        shipped_hex = {p.relative_to(ROOT / "firmware").as_posix()
+                       for p in (ROOT / "firmware").rglob("*.hex")}
+        self.assertEqual(shipped_hex, expected_hex)
         self.assertEqual(len(list((ROOT / "flasher").glob("*.exe"))), 3)
         self.assertFalse((ROOT / "flasher" / "old").exists())
 

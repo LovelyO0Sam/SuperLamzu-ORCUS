@@ -208,7 +208,9 @@ def _snapshot_worker_lines(*, target=T):
     snapshot_pointer = partial(globals()["snapshot_pointer"], target=target)
     # The native worker already owns its sensor semaphore and has waited for
     # the in-flight burst to finish. Only page selections are written here.
-    lines = ['push {r4,r5,r6,r7,lr}', 'sub sp,#28'] + snapshot_pointer('r4', 'r0', 'r1')
+    layout = (addr('r4', target.SNAPSHOT_ADDRESS) + ['cmp r4,#0']
+              if hasattr(target, 'SNAPSHOT_ADDRESS') else snapshot_pointer('r4', 'r0', 'r1'))
+    lines = ['push {r4,r5,r6,r7,lr}', 'sub sp,#28'] + layout
     # Fix widths before Keystone resolves absolute BL operands: relaxing these
     # two long forward branches later would shift the resolved calls by 4B.
     lines += ['beq.w out', 'ldrb r0,[r4,#1]', 'cmp r0,#1', 'bne.w out',
@@ -461,6 +463,7 @@ def _fps_lines(table, custom, *, target=T):
 
 def _custom_fps_lines(*, target=T):
     ADV_RAM, WR, RD = target.ADV_RAM, target.WR, target.RD
+    readback = getattr(target, 'CUSTOM_READBACK', CUSTOM_READBACK)
     from functools import partial
     call = partial(globals()["call"], target=target)
     """A worker-only three-register transaction, with real SPI verification.
@@ -473,7 +476,7 @@ def _custom_fps_lines(*, target=T):
         + ['.hword 0xf3ef,0x8c10', 'cpsid i',
            'ldrb r5,[r4,#13]', 'ldrb r6,[r4,#14]', 'ldrb r7,[r4,#15]',
            'movs r0,#1', 'strb r0,[r4,#9]',
-           'movs r0,#0', 'strb r0,[r4,#187]',
+           'movs r0,#0', f'strb r0,[r4,#{readback+3}]',
            '.hword 0xf38c,0x8810',
            'cmp r5,#0', 'beq fail', 'cmp r7,#0', 'beq fail',
            'cmp r6,r7', 'blo fail',
@@ -494,7 +497,7 @@ def _custom_fps_lines(*, target=T):
     lines += ['cmp r0,#0', 'beq fail',
               '.hword 0xf3ef,0x8c10', 'cpsid i',
               'movs r0,#1', 'strb r0,[sp,#3]',
-              'ldr r0,[sp]', 'str r0,[r4,#184]',
+              'ldr r0,[sp]', f'str r0,[r4,#{readback}]',
               'movs r0,#255', 'strb r0,[r4,#8]',
               'ldrb r1,[r4,#3]', 'cmp r1,#255', 'bne changed',
               'ldrb r1,[r4,#13]', 'cmp r1,r5', 'bne changed',

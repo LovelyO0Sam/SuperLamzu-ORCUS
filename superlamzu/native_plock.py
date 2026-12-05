@@ -20,6 +20,8 @@ def _timer(reg, target):
 
 
 def _control(reg, target):
+    if hasattr(target, 'PLOCK_CONTROL_ADDRESS'):
+        return A.addr(reg, target.PLOCK_CONTROL_ADDRESS)
     return A.snapshot_pointer(reg, 'r0', 'r1', target=target) + [
         f'cmp {reg},#0', 'it ne', f'addne.w {reg},{reg},#{CONTROL_OFFSET}']
 

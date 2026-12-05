@@ -14,6 +14,7 @@ import re
 from . import protocol as P, target as T
 
 SCHEMA_VERSION = PRESET_FORMAT = 1
+THORN_PRESET_TARGET = "Thorn V2 / 00.00.01.16"
 
 
 def registry():
@@ -55,7 +56,7 @@ def registry():
 
 
 def schema():
-    return dict(schema_version=SCHEMA_VERSION, target="Thorn V2 / 00.00.01.16",
+    return dict(schema_version=SCHEMA_VERSION, target=THORN_PRESET_TARGET,
                 settings=registry())
 
 
@@ -133,28 +134,29 @@ def read_typed(m, name):
     return bool(m.flag(name))
 
 
-def dump_settings(m, caps=None):
+def dump_settings(m, caps=None, *, fields=None):
     caps = capabilities(m) if caps is None else caps
     # Unlike the donor's best-effort dump, communication errors are not hidden.
     return {r["name"]: read_typed(m, r["name"]) for r in registry()
-            if caps["flags"] & r["requires"] == r["requires"]}
+            if (fields is None or r["name"] in fields)
+            and caps["flags"] & r["requires"] == r["requires"]}
 
 
-def make_preset(m, name=None):
+def make_preset(m, name=None, *, target=THORN_PRESET_TARGET, fields=None):
     result = dict(superlamzu_preset=PRESET_FORMAT, schema_version=SCHEMA_VERSION,
-                  target="Thorn V2 / 00.00.01.16", settings=dump_settings(m))
+                  target=target, settings=dump_settings(m, fields=fields))
     if name is not None:
         result["name"] = name
     return result
 
 
-def validate_preset(preset):
+def validate_preset(preset, *, target=THORN_PRESET_TARGET):
     if (not isinstance(preset, dict) or type(preset.get("superlamzu_preset")) is not int
             or preset["superlamzu_preset"] != PRESET_FORMAT
             or type(preset.get("schema_version")) is not int or preset["schema_version"] != SCHEMA_VERSION
-            or preset.get("target") != "Thorn V2 / 00.00.01.16"
+            or preset.get("target") != target
             or not isinstance(preset.get("settings"), dict)):
-        raise _cfg().CfgError("expected a SuperLamzu Thorn V2 preset (format/schema 1)")
+        raise _cfg().CfgError(f"expected a SuperLamzu preset for {target} (format/schema 1)")
     return preset
 
 
@@ -182,15 +184,16 @@ def apply_typed(m, name, value):
     C.verify(lambda: read_typed(m, name), value, name)
 
 
-def do_apply(m, preset, *, dry_run=False, only=(), skip=(), save=False):
+def do_apply(m, preset, *, dry_run=False, only=(), skip=(), save=False,
+             target=THORN_PRESET_TARGET, fields=None):
     """Validate the complete selected input before writes; stop on first failure.
 
     Reuse dev semantics: capability skips, unchanged skips, ordered typed writes,
     and dry-run. Target differences: no hidden failed reads or implicit defaults.
     """
     C = _cfg()
-    validate_preset(preset)
-    rows = {r["name"]: r for r in registry()}
+    validate_preset(preset, target=target)
+    rows = {r["name"]: r for r in registry() if fields is None or r["name"] in fields}
     for n in (*only, *skip):
         if n not in rows:
             raise C.CfgError(f"unknown selection {n!r}")
@@ -246,19 +249,20 @@ def do_apply(m, preset, *, dry_run=False, only=(), skip=(), save=False):
     return dict(dry_run=dry_run, results=result, complete=True, saved=bool(save and not dry_run))
 
 
-def preset_path(name, *, must_exist=True):
+def preset_path(name, *, must_exist=True, directory=None):
     path = Path(name)
     if path.suffix.lower() != ".json" and len(path.parts) == 1:
         if not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9._-]*", name):
             raise _cfg().CfgError("preset name must contain letters, digits, dot, underscore or hyphen")
-        path = Path(os.environ.get("SUPERLAMZU_PRESETS", T.ROOT / ".panel" / "presets")) / (name + ".json")
+        path = Path(directory or os.environ.get("SUPERLAMZU_PRESETS", T.ROOT / ".panel" / "presets")) / (name + ".json")
     if must_exist and not path.is_file():
         raise _cfg().CfgError(f"preset does not exist: {path}")
     return path
 
 
-def load_preset(name):
+def load_preset(name, *, target=THORN_PRESET_TARGET, directory=None):
     try:
-        return validate_preset(json.loads(preset_path(name).read_text(encoding="utf-8")))
+        path = preset_path(name, directory=directory)
+        return validate_preset(json.loads(path.read_text(encoding="utf-8")), target=target)
     except (OSError, ValueError) as exc:
         raise _cfg().CfgError(f"cannot read preset: {exc}") from exc

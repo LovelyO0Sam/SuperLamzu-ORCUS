@@ -16,11 +16,13 @@
 
 只适用于上述目标和固定原厂版本。两类接收器不能互刷，不支持 MAYA 与 H20 接收器混配。
 
+**ORCUS H20 8K / Crystal 8K 接收器（`0.0.1.9`）已有 Windows 刷写版 SUPER RC1。** 支持无线 1/2/4 kHz 原生 1 MHz LOCK、`thread` / `direct` 运动路径、四参数消抖、双端 ABS、37 个扩展 FPS 预设与自定义时序。有线配置 CLI 支持本地命名预设。RC1 已通过离线校验，实机验收待完成。[ORCUS 构建与刷写步骤](docs/flashing.md#orcus-status)
+
 MAYA S V2 的 S 原厂基底 SUPER 版本为 `0.0.3.0`，实现和配套接收器固件与 MAYA X V2 一致。当前源码可离线生成并检查 THORN V2 和 MAYA X V2 配套候选。**最新候选尚未完成完整实机验收**，物理 FPS、功耗及端到端延迟收益没有完整实测结论。
 
 ## 安装与恢复原厂
 
-仅使用仓库 [flasher/](flasher/) 中对应型号的 Windows x64 程序：
+THORN 与 MAYA 使用仓库 [flasher/](flasher/) 中对应型号的 Windows x64 程序：
 
 - THORN V2：[SuperLAMZU THORN V2](flasher/SuperLAMZU%20THORN%20V2-0.1.0-windows-x64.exe)
 - MAYA X V2：[SuperLAMZU MAYA X V2](flasher/SuperLAMZU%20MAYA%20X%20V2-0.1.0-windows-x64.exe)

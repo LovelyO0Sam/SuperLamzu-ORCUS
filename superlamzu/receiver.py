@@ -152,10 +152,10 @@ def _sof_callback_lines():
         'retry:', 'movs r3,#1', 'state:', 'strb r3,[r2,#4]', 'b out', '.ltorg']
 
 
-def _sof_isr_lines():
+def sof_capture_lines(timer):
     # dev sof_lines, calibrated to target timer. IRQ clobbers only ip plus
     # the original displaced r2/r3 results. Capture channels 1/2 are not CC0.
-    return [f'movw ip,#{SOF_TIMER&65535}', f'movt ip,#{SOF_TIMER>>16}',
+    return [f'movw ip,#{timer&65535}', f'movt ip,#{timer>>16}',
             'ldr r3,[ip,#0x544]', 'str r3,[ip,#0x548]', 'movs r3,#1',
             'str r3,[ip,#0x44]', 'movs r3,#5', 'ldr r2,[r4,#0x10]', 'bx lr']
 
@@ -204,7 +204,7 @@ def build(core='cpurad'):
     # The callback is copied to RAM by native startup. Its recycled tail also
     # has a Flash alias within the native code image; the USB IRQ calls that
     # Flash alias with a same-domain BL. The helper has no PC-relative data.
-    irq = assemble(_sof_isr_lines(), irq_address)
+    irq = assemble(sof_capture_lines(SOF_TIMER), irq_address)
     if irq_address + len(irq) > SOF_BLOCK_END:
         raise ValueError('receiver SOF adapter exceeds its native executable block')
     b.edit(SOF_CALLBACK, callback, 'SOF callback; retain native acquisition and use IRQ captures')

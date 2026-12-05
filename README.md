@@ -16,11 +16,13 @@ A LAMZU firmware port and derivative of [hyperdrako](https://gitlab.jaceee.dev/o
 
 Only the listed hardware and stock firmware versions are supported. Receiver firmware is not interchangeable. MAYA paired with an H20 receiver is not supported.
 
+**ORCUS H20 8K / Crystal 8K Receiver (`0.0.1.9`) has a SUPER RC1 with two Windows flashers.** It supports native 1 MHz wireless LOCK at 1/2/4 kHz, thread/direct motion paths, four-parameter profile debounce, paired ABS, and 37 FPS presets plus custom timing. The wired ORCUS CLI supports named configuration presets. RC1 has passed offline checks and awaits hardware validation. [ORCUS build and flashing instructions](docs/flashing.md#orcus-status)
+
 The MAYA S V2 S-stock-based SUPER is version `0.0.3.0`; its implementation and paired receiver firmware match MAYA X V2. The source can build and check THORN V2 and MAYA X V2 candidates offline. **The latest candidates have not completed full hardware acceptance testing.** Physical sensor FPS, power consumption, and end-to-end latency improvements have not been fully measured.
 
 ## Install SUPER or Restore Stock
 
-Use only the matching Windows x64 application in [flasher/](flasher/):
+Use the matching Windows x64 application in [flasher/](flasher/) for THORN and MAYA:
 
 - THORN V2: [SuperLAMZU THORN V2](flasher/SuperLAMZU%20THORN%20V2-0.1.0-windows-x64.exe)
 - MAYA X V2: [SuperLAMZU MAYA X V2](flasher/SuperLAMZU%20MAYA%20X%20V2-0.1.0-windows-x64.exe)

@@ -52,10 +52,10 @@ def sensor_comparison(b,downshift):
     return cases
 
 
-def recipe_abi(b):
+def recipe_abi(b, *, target=T, open_arm=arm):
     original,changed=b.image,patched_image(b)
     def execute(im,entry,read_value,read_ok,write_return):
-        with arm(im) as a:
+        with open_arm(im) as a:
             writes=[]
             page=[0]
             def wr(a):
@@ -69,13 +69,13 @@ def recipe_abi(b):
                 if read_ok:a.uc.mem_write(a.reg('r1'),bytes([read_value]))
                 for reg in ('r1','r2','r3','r12'):a.setreg(reg,0xDEADBEEF)
                 return int(read_ok)
-            a.stub(T.WR,effect=wr)
-            a.stub(T.RD,effect=rd)
+            a.stub(target.WR,effect=wr)
+            a.stub(target.RD,effect=rd)
             for reg in range(4,12):a.setreg(f'r{reg}',0x1000+reg)
             r=a.run(entry,count=100000)
             return writes,r,[a.reg(f'r{reg}') for reg in range(4,12)],a.reg('sp')
     cases=0
-    for e in T.FLASH_RECIPES:
+    for e in target.FLASH_RECIPES:
         for ok in (False,True):
             for ret in (0,1,0x76543210):
                 before=execute(original,e,0xD7,ok,ret)
@@ -83,9 +83,10 @@ def recipe_abi(b):
                 # B may alter only 05:44 values; ABI and all other writes must be exact.
                 expected=[(p,r,(v|64) if p==5 and r==68 and v in (4,5) and b.changes else v,s)
                           for p,r,v,s in before[0]]
-                if before[0]!=after[0]:assert expected==after[0],(hex(e),before,after)
-                assert before[1:]==after[1:],(hex(e),before[1:],after[1:])
-                assert all(s==0 for _,_,_,s in after[0])
+                if expected != after[0] or before[1:] != after[1:]:
+                    raise ValueError(f'recipe ABI or SPI writes changed at {e:#x}')
+                if any(s != 0 for _, _, _, s in after[0]):
+                    raise ValueError(f'recipe called SPI with an unaligned stack at {e:#x}')
                 cases+=1
     return cases
 

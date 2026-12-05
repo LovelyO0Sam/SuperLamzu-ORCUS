@@ -10,6 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
+from ORCUS import cfg as orcus_cfg, target as orcus_target
 from superlamzu import cfg, config_registry as R, protocol as P
 from test_host import FakeDevice
 
@@ -141,6 +142,30 @@ class RegistryTest(unittest.TestCase):
         self.assertTrue(result['complete'])
         self.assertTrue(self.mouse.fps_status()['pending'])
         self.assertEqual(R.read_typed(self.mouse, 'fps'), recipe)
+
+    def test_orcus_preset_remembers_debounce_profile_and_previews_without_writes(self):
+        node = Mock(exact=True)
+        with (tempfile.TemporaryDirectory() as directory,
+              patch.object(orcus_cfg, 'PRESET_DIRECTORY', Path(directory)),
+              patch.object(cfg.hid, 'find_nodes', return_value=[node]),
+              patch.object(cfg.hid, 'pick_config_node', return_value=node),
+              patch.object(cfg.hid, 'open_node', return_value=self.dev),
+              contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO())):
+            self.assertEqual(orcus_cfg.main(['--profile', '2', 'preset', 'save', 'practice']), 0)
+            path = Path(directory) / 'practice.json'
+            document = R.load_preset(str(path), target=orcus_target.NAME)
+            self.assertEqual(document['debounce_profile'], 2)
+            self.assertEqual(set(document['settings']), {'debounce', 'fps', 'lock', 'lock-lead'})
+            with self.assertRaises(cfg.CfgError):
+                R.load_preset(str(path))
+            document['settings']['debounce']['pre'] = 25
+            path.write_text(json.dumps(document), encoding='utf-8')
+            self.dev.log.clear()
+            self.assertEqual(orcus_cfg.main(['preset', 'load', 'practice', '--dry-run']), 0)
+            self.assertEqual(self.writes(), [])
+            self.assertEqual(orcus_cfg.main(['preset', 'load', 'practice']), 0)
+            self.assertEqual(cfg.Mouse(cfg.Link(self.dev, 0), profile=2).debounce_values()[0], 25)
+            self.assertEqual(self.mouse.debounce_values()[0], P.DB_FACTORY[0])
 
     def test_local_preset_lifecycle_and_cli_device_routes(self):
         with tempfile.TemporaryDirectory() as tmp, patch.dict('os.environ', {'SUPERLAMZU_PRESETS': tmp}):

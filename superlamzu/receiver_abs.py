@@ -8,17 +8,17 @@ from . import receiver as R
 from .common import assemble
 
 
-def _queue_core():
+def _queue_core(*, target=R):
     # r3 < 0: raw record; otherwise prepend the low byte of r3.
     return [
         'push {r4,r5,r6,lr}', 'cbz r1,fail', 'cbz r2,fail',
-        f'movw r4,#{R.QUEUE_STRIDE}', 'muls r0,r4',
-        f'ldr r4,={R.QUEUE_BASE:#x}', 'add r4,r0',
+        f'movw r4,#{target.QUEUE_STRIDE}', 'muls r0,r4',
+        f'ldr r4,={target.QUEUE_BASE:#x}', 'add r4,r0',
         'ldrb r0,[r4]', 'cbnz r0,fail', 'ldrb r0,[r4,#2]',
-        f'movs r5,#{R.QUEUE_RECORD}', 'muls r0,r5',
-        f'adds r5,r4,#{R.QUEUE_HEADER}', 'add r0,r5',
+        f'movs r5,#{target.QUEUE_RECORD}', 'muls r0,r5',
+        f'adds r5,r4,#{target.QUEUE_HEADER}', 'add r0,r5',
         'cmp r3,#0', 'blt copy', 'strb r3,[r0]', 'adds r0,#1',
-        'copy:', f'bl #{R.runtime(R.QUEUE_MEMCPY):#x}',
+        'copy:', f'bl #{target.runtime(target.QUEUE_MEMCPY):#x}',
         'ldrb r0,[r4,#2]', 'adds r0,#1', 'uxtb r0,r0',
         'ldrb r1,[r4,#4]', 'cmp r1,r0', 'it ls', 'movls r0,#0',
         'ldrb r1,[r4,#3]', 'strb r0,[r4,#2]', 'cmp r1,r0',
