@@ -11,15 +11,15 @@ A LAMZU firmware port and derivative of [hyperdrako](https://gitlab.jaceee.dev/o
 | Mouse | Stock mouse firmware | Paired receiver and stock firmware |
 | --- | --- | --- |
 | THORN V2 | `00.00.01.16` | H20 Receiver B, CPUAPP / CPURAD `0.0.1.16` |
-| ORCUS | `00.00.01.09` | H20 Receiver B, CPUAPP / CPURAD `0.0.1.9` |
+| ORCUS H20 8K | `00.00.01.09` | Crystal 8K Receiver (54H20 dual core), CPUAPP / CPURAD `0.0.1.9` |
 | MAYA X V2 | `0.0.3.0` | LM20 receiver with three LEDs and no display, `0.0.3.0` |
 | MAYA S V2 | `0.0.3.0` | LM20 receiver, same as MAYA X V2 |
 
 Only the listed hardware and stock firmware versions are supported. Receiver firmware is not interchangeable. MAYA paired with an H20 receiver is not supported.
 
-**ORCUS H20 8K / Crystal 8K Receiver (`0.0.1.9`) has a SUPER RC1 with two Windows flashers.** It supports native 1 MHz wireless LOCK at 1/2/4 kHz, thread/direct motion paths, four-parameter profile debounce, paired ABS, and 37 FPS presets plus custom timing. The wired ORCUS CLI supports named configuration presets. RC1 has passed offline checks. [ORCUS build and flashing instructions](docs/flashing.md#orcus-status)
+**ORCUS H20 8K / Crystal 8K Receiver (`0.0.1.9`) has a SUPER RC1 with two Windows flashers.** It supports native 1 MHz wireless LOCK at 1/2/4 kHz, thread/direct motion paths, four-parameter profile debounce, paired ABS, and 37 FPS presets plus custom timing. The wired ORCUS CLI supports named configuration presets. RC1 has passed offline checks and completed hardware acceptance testing on one ORCUS mouse with its Crystal 8K receiver; **end-to-end latency testing is still pending**, so no measured latency claim is made. [ORCUS build and flashing instructions](docs/flashing.md#orcus-status)
 
-The MAYA S V2 S-stock-based SUPER is version `0.0.3.0`; its implementation and paired receiver firmware match MAYA X V2. The source can build and check THORN V2 and MAYA X V2 candidates offline. **The latest candidates have not completed full hardware acceptance testing.** Physical sensor FPS, power consumption, and end-to-end latency improvements have not been fully measured.
+The MAYA S V2 S-stock-based SUPER is version `0.0.3.0`; its implementation and paired receiver firmware match MAYA X V2. The source can build and check THORN V2 and MAYA X V2 candidates offline. **The latest THORN V2 / MAYA X V2 candidates have not completed full hardware acceptance testing.** Physical sensor FPS, power consumption, and end-to-end latency improvements have not been fully measured.
 
 ## Install SUPER or Restore Stock
 
@@ -30,6 +30,8 @@ Use the matching Windows x64 application in [flasher/](flasher/) for THORN and M
 - MAYA S V2: [SuperLAMZU MAYA S V2](flasher/SuperLAMZU%20MAYA%20S%20V2-0.1.0-windows-x64.exe)
 
 Each application includes SUPER and stock firmware for its mouse and paired receiver. Python and separate HEX files are not required. Windows 10/11 x64 and the Microsoft Edge WebView2 Runtime are required. See the [flashing and recovery guide (Chinese)](docs/flashing.md) for connection and operating instructions.
+
+ORCUS does not use these three applications. `ORCUS package` builds two separate installers from the two official updater packages, and the results are not distributed with the repository. See the [ORCUS Windows flashing and recovery guide (Chinese)](ORCUS/windows-flashing.md) and the [ORCUS section of the firmware guide](docs/flashing.md#orcus-status).
 
 ## Features
 
@@ -42,6 +44,8 @@ Each application includes SUPER and stock firmware for its mouse and paired rece
 - Preserves stock optical debounce, Speed Click, LOD, macros, pairing, and the receiver's three LEDs.
 
 SUPER removes STATS / CHAN telemetry counters and their dedicated hooks at build time. See [feature implementation (Chinese)](docs/features.md) for mechanisms and source entry points.
+
+ORCUS RC1 covers most of the above, but does not include the FULL diagnostic profile with STATS / CHAN telemetry, native parameter commands (CPI / LOD / Speed Click), or the web driver. Its wired CLI targets only the ORCUS APP. See the [ORCUS section of the feature guide (Chinese)](docs/features.md#orcus-rc1-适配).
 
 ## Command-Line Configuration
 
@@ -56,7 +60,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m superlamzu cfg show
 ```
 
-The configuration CLI currently supports THORN V2 through its wired APP only; it does not configure MAYA X V2 or devices through a receiver. Configuration commands and offline builds do not flash firmware. See the [usage guide (Chinese)](docs/usage.md) for settings and saving, or the [firmware guide (Chinese)](docs/flashing.md) for both models' offline builds and dedicated flashing applications.
+`superlamzu cfg` targets THORN V2; ORCUS uses its own `ORCUS cfg` (for example `python -m ORCUS cfg caps`, `cfg fps-list`, `cfg preset save mine`). Both CLIs work only through their own model's wired APP; MAYA X V2 and configuration through a receiver are not supported, and ORCUS native parameter commands and the web driver are not adapted yet. Configuration commands and offline builds do not flash firmware. See the [usage guide (Chinese)](docs/usage.md) for settings and saving, or the [firmware guide (Chinese)](docs/flashing.md) for each model's offline builds and flashing path.
 
 For example, set three CPI stages:
 

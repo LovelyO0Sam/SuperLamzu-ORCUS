@@ -2,7 +2,7 @@
 
 [返回项目首页](../README.md)
 
-将 THORN V2 用 USB 连接并保持正常 APP 固件运行，先用 CLI 读取状态。当前配置 CLI 仅支持 THORN 有线 APP，不支持 MAYA X V2 或经接收器配置。设置命令会写设备配置，不会刷写固件；安装 SUPER 或恢复原厂统一使用 [flasher/](../flasher/) 中对应型号的软件，见[固件操作](flashing.md)。
+将 THORN V2 用 USB 连接并保持正常 APP 固件运行，先用 CLI 读取状态。THORN 使用 `superlamzu cfg`，ORCUS 使用独立的 `ORCUS cfg`（见[ORCUS RC1 命令行](#orcus-rc1-命令行)），两者都只支持各自型号的有线 APP，不支持 MAYA X V2 或经接收器配置。设置命令会写设备配置，不会刷写固件；THORN / MAYA 安装 SUPER 或恢复原厂使用 [flasher/](../flasher/) 中对应型号的软件，ORCUS 使用单独生成的两个安装包，见[固件操作](flashing.md)。
 
 以下 `python` 指已安装 [requirements.txt](../requirements.txt) 依赖的 Python；使用项目虚拟环境时可替换为 `.\.venv\Scripts\python.exe`。
 
@@ -84,3 +84,26 @@ python -m superlamzu cfg preset load mine --save
 命名预设默认保存在本机 `.panel/presets/`，`SUPERLAMZU_PRESETS` 可指定其他目录。`preset load --dry-run` 只预览；`--save` 在应用后保存当前高级选择。FPS 的名义估算和寄存器读回不能当成物理测量。
 
 无线测试时拔下鼠标本体 USB 线，保留接收器连接，并先完成设置。测量期间不要轮询配置、SPI 快照或稳定性查询，以免影响结果。
+
+<a id="orcus-rc1-命令行"></a>
+
+## ORCUS RC1 命令行
+
+ORCUS 使用 `python -m ORCUS cfg`，命令语义与上表一致，但不支持 CPI、LOD 等原生参数设置命令。将 ORCUS 鼠标用 USB 数据线连接并运行正常 APP 固件：
+
+```powershell
+python -m ORCUS cfg list
+python -m ORCUS cfg caps
+python -m ORCUS cfg fps-list
+python -m ORCUS cfg fps-set 0
+python -m ORCUS cfg lock-set on
+python -m ORCUS cfg path direct
+python -m ORCUS cfg --profile 1 debounce-set 0 2 20 20
+python -m ORCUS cfg preset save mine
+python -m ORCUS cfg preset load mine --dry-run
+python -m ORCUS cfg save-advanced
+```
+
+`--profile`（1..3）和 `--node` 放在操作名之前。消抖值按 `pre / post / plock / relock` 排列，单位毫秒，范围 0–255。命名预设保存在本机 `.panel/presets/orcus/`，可用 `SUPERLAMZU_PRESETS` 改变根目录；预设只对该目标有效。ABS 默认关闭，启用前需确认鼠标和配套接收器都已刷好，用 `cfg abs on` 打开。
+
+RC1 已在一套 ORCUS 鼠标 + Crystal 8K 接收器上完成实机验收（用户自测），**端到端延迟测试仍待完成**；FPS 名义估算和寄存器读回不能当成物理测量。刷写与恢复步骤见 [ORCUS Windows 刷写](../ORCUS/windows-flashing.md)。

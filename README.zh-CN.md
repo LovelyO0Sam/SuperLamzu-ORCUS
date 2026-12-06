@@ -11,14 +11,15 @@
 | 鼠标 | 鼠标原厂输入版本 | 配套接收器及原厂输入版本 |
 | --- | --- | --- |
 | THORN V2 | `00.00.01.16` | H20 Receiver B，CPUAPP / CPURAD `0.0.1.16` |
+| ORCUS H20 8K | `00.00.01.09` | Crystal 8K 接收器（54H20 双核），CPUAPP / CPURAD `0.0.1.9` |
 | MAYA X V2 | `0.0.3.0` | LM20 三灯无屏接收器，`0.0.3.0` |
 | MAYA S V2 | `0.0.3.0` | LM20 接收器，与 MAYA X V2 相同 |
 
 只适用于上述目标和固定原厂版本。两类接收器不能互刷，不支持 MAYA 与 H20 接收器混配。
 
-**ORCUS H20 8K / Crystal 8K 接收器（`0.0.1.9`）已有 Windows 刷写版 SUPER RC1。** 支持无线 1/2/4 kHz 原生 1 MHz LOCK、`thread` / `direct` 运动路径、四参数消抖、双端 ABS、37 个扩展 FPS 预设与自定义时序。有线配置 CLI 支持本地命名预设。RC1 已通过离线校验，实机验收待完成。[ORCUS 构建与刷写步骤](docs/flashing.md#orcus-status)
+**ORCUS H20 8K / Crystal 8K 接收器（`0.0.1.9`）已有 Windows 刷写版 SUPER RC1。** 支持无线 1/2/4 kHz 原生 1 MHz LOCK、`thread` / `direct` 运动路径、四参数消抖、双端 ABS、37 个扩展 FPS 预设与自定义时序。有线配置 CLI 支持本地命名预设。RC1 已通过离线校验，并在一套 ORCUS 鼠标 + Crystal 8K 接收器上完成实机验收；**端到端延迟测试尚未完成**，延迟收益没有实测结论。[ORCUS 构建与刷写步骤](docs/flashing.md#orcus-status)
 
-MAYA S V2 的 S 原厂基底 SUPER 版本为 `0.0.3.0`，实现和配套接收器固件与 MAYA X V2 一致。当前源码可离线生成并检查 THORN V2 和 MAYA X V2 配套候选。**最新候选尚未完成完整实机验收**，物理 FPS、功耗及端到端延迟收益没有完整实测结论。
+MAYA S V2 的 S 原厂基底 SUPER 版本为 `0.0.3.0`，实现和配套接收器固件与 MAYA X V2 一致。当前源码可离线生成并检查 THORN V2 和 MAYA X V2 配套候选。**THORN V2 / MAYA X V2 的最新候选尚未完成完整实机验收**，物理 FPS、功耗及端到端延迟收益没有完整实测结论。
 
 ## 安装与恢复原厂
 
@@ -29,6 +30,8 @@ THORN 与 MAYA 使用仓库 [flasher/](flasher/) 中对应型号的 Windows x64 
 - MAYA S V2：[SuperLAMZU MAYA S V2](flasher/SuperLAMZU%20MAYA%20S%20V2-0.1.0-windows-x64.exe)
 
 每个程序包含该型号鼠标与配套接收器的 SUPER / 原厂固件，无需 Python 或旁置 HEX。需要 Windows 10/11 x64 和 Microsoft Edge WebView2 Runtime。连接与操作步骤见[固件操作](docs/flashing.md)。
+
+ORCUS 不使用上述三个程序，而是由 `ORCUS package` 基于两份官方升级包生成两个独立安装包，产物不随仓库分发。见 [ORCUS Windows 刷写与恢复](ORCUS/windows-flashing.md) 和[固件操作中的 ORCUS 章节](docs/flashing.md#orcus-status)。
 
 ## 当前功能
 
@@ -41,6 +44,8 @@ THORN 与 MAYA 使用仓库 [flasher/](flasher/) 中对应型号的 Windows x64 
 - 保留原厂光学消抖、Speed Click、LOD、宏、配对和接收器三灯。
 
 SUPER 在构建时移除 STATS / CHAN 遥测计数及专用钩子。功能机制和代码入口见[功能实现](docs/features.md)。
+
+ORCUS RC1 覆盖上述多数功能，但不含 FULL 诊断 profile 与 STATS / CHAN 遥测、原生参数（CPI / LOD / Speed Click 等）设置命令和网页驱动；其有线 CLI 只作用于 ORCUS APP。ORCUS 与 THORN V2 的差异见[功能实现中的 ORCUS 章节](docs/features.md#orcus-rc1-适配)。
 
 ## 命令行配置
 
@@ -55,7 +60,16 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m superlamzu cfg show
 ```
 
-配置 CLI 当前仅支持 THORN V2 的有线 APP，不支持 MAYA X V2 或经接收器配置。配置命令和离线构建不会烧录固件。设置与保存示例见[使用说明](docs/usage.md)，双型号离线构建与专用刷机软件见[固件操作](docs/flashing.md)。
+`superlamzu cfg` 对应 THORN V2；ORCUS 使用独立的 `ORCUS cfg`，例如：
+
+```powershell
+.\.venv\Scripts\python.exe -m ORCUS cfg list
+.\.venv\Scripts\python.exe -m ORCUS cfg caps
+.\.venv\Scripts\python.exe -m ORCUS cfg fps-list
+.\.venv\Scripts\python.exe -m ORCUS cfg preset save mine
+```
+
+两套配置 CLI 都只支持各自型号的有线 APP，不支持 MAYA X V2 或经接收器配置；ORCUS 的原生参数设置和网页驱动尚未适配。配置命令和离线构建不会烧录固件。设置与保存示例见[使用说明](docs/usage.md)，各型号离线构建与刷机方式见[固件操作](docs/flashing.md)。
 
 例如，将 CPI 档位设为三档：
 

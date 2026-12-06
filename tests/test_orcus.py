@@ -1,4 +1,4 @@
-"""ORCUS stock inventory and offline preview verification."""
+"""ORCUS stock inventory, SUPER build verification and relocation study."""
 import contextlib
 import io
 import json
@@ -51,8 +51,8 @@ class OrcusInventoryTests(unittest.TestCase):
                 self.assertEqual(facts.gap_bytes, facts.span - facts.defined_bytes)
 
 
-class OrcusPreviewTests(unittest.TestCase):
-    def test_patch_and_verify_three_image_preview(self):
+class OrcusBuildTests(unittest.TestCase):
+    def test_patch_and_verify_three_image_build(self):
         with tempfile.TemporaryDirectory() as folder:
             options = ['--output-dir', folder]
             with contextlib.redirect_stdout(io.StringIO()) as output:
@@ -95,12 +95,12 @@ class OrcusPreviewTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn(T.SUPPORT_STATUS, out.getvalue())
 
-    def test_help_states_preview_scope(self):
+    def test_help_states_validation_scope(self):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             self.assertEqual(cli.main(['help']), 0)
         self.assertIn('Windows installers available', out.getvalue())
-        self.assertIn('hardware validation pending', out.getvalue())
+        self.assertIn('except end-to-end latency testing', out.getvalue())
 
 
 class OrcusRelocationTests(unittest.TestCase):

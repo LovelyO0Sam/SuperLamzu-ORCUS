@@ -21,7 +21,8 @@ MAX_FEATURE_REPORT_LENGTH = 65
 
 SUPER_ADAPTED = True
 SUPPORT_STATUS = ('SUPER RC1: native LOCK, motion path, debounce, FPS, ABS and receiver SOF; '
-                  'Windows installers available; hardware validation pending')
+                  'Windows installers available; single-device hardware validation done '
+                  'except end-to-end latency testing')
 SAFETY_NOTE = ('Do not run THORN V2 / MAYA flashers on ORCUS hardware; '
                'their bundled firmware and PIDs belong to other devices.')
 
