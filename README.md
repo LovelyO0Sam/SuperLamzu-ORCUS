@@ -11,12 +11,13 @@ A LAMZU firmware port and derivative of [hyperdrako](https://gitlab.jaceee.dev/o
 | Mouse | Stock mouse firmware | Paired receiver and stock firmware |
 | --- | --- | --- |
 | THORN V2 | `00.00.01.16` | H20 Receiver B, CPUAPP / CPURAD `0.0.1.16` |
+| ORCUS | `00.00.01.09` | H20 Receiver B, CPUAPP / CPURAD `0.0.1.9` |
 | MAYA X V2 | `0.0.3.0` | LM20 receiver with three LEDs and no display, `0.0.3.0` |
 | MAYA S V2 | `0.0.3.0` | LM20 receiver, same as MAYA X V2 |
 
 Only the listed hardware and stock firmware versions are supported. Receiver firmware is not interchangeable. MAYA paired with an H20 receiver is not supported.
 
-**ORCUS H20 8K / Crystal 8K Receiver (`0.0.1.9`) has a SUPER RC1 with two Windows flashers.** It supports native 1 MHz wireless LOCK at 1/2/4 kHz, thread/direct motion paths, four-parameter profile debounce, paired ABS, and 37 FPS presets plus custom timing. The wired ORCUS CLI supports named configuration presets. RC1 has passed offline checks and awaits hardware validation. [ORCUS build and flashing instructions](docs/flashing.md#orcus-status)
+**ORCUS H20 8K / Crystal 8K Receiver (`0.0.1.9`) has a SUPER RC1 with two Windows flashers.** It supports native 1 MHz wireless LOCK at 1/2/4 kHz, thread/direct motion paths, four-parameter profile debounce, paired ABS, and 37 FPS presets plus custom timing. The wired ORCUS CLI supports named configuration presets. RC1 has passed offline checks. [ORCUS build and flashing instructions](docs/flashing.md#orcus-status)
 
 The MAYA S V2 S-stock-based SUPER is version `0.0.3.0`; its implementation and paired receiver firmware match MAYA X V2. The source can build and check THORN V2 and MAYA X V2 candidates offline. **The latest candidates have not completed full hardware acceptance testing.** Physical sensor FPS, power consumption, and end-to-end latency improvements have not been fully measured.
 
